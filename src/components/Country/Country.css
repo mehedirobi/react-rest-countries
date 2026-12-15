@@ -21,3 +21,8 @@
   border-radius: 12px;
   margin-bottom: 16px;
 }
+
+.country-visited{
+  background-color: #d1fae5;
+  border-color: #10b981;
+}
