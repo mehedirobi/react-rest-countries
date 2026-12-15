@@ -39,7 +39,7 @@ const Countries = ({ countriesPromise }) => {
 
     return (
         <section>
-            <h1>Total Countries Visited: {visitedCountries.size}</h1>
+            <h1>Total Visited Countries: {visitedCountries.size}</h1>
 
             <div id="countries">
                 {countriesData.map((country) => {
