@@ -1,41 +1,66 @@
+
 import { use, useState } from 'react';
 import Country from '../Country/Country';
 import './Countries.css';
 
 const Countries = ({ countriesPromise }) => {
-    const [visitedCountries, setVisitedCountries] = useState([]);
     const countriesData = use(countriesPromise);
 
+    const [visitedCountries, setVisitedCountries] = useState(() => new Set());
+
+    // Validate API response
     if (!Array.isArray(countriesData)) {
-        return <p role="alert">Unable to display countries: the API response was not a country list.</p>;
+        return (
+            <p role="alert">
+                Unable to display countries. Invalid API response.
+            </p>
+        );
     }
 
+    // Toggle visited country
     const handleVisitedCountries = (countryCode) => {
-        setVisitedCountries((currentVisitedCountries) =>
-            currentVisitedCountries.includes(countryCode)
-                ? currentVisitedCountries.filter((code) => code !== countryCode)
-                : [...currentVisitedCountries, countryCode]
-        );
+        setVisitedCountries((previousCountries) => {
+            const updatedCountries = new Set(previousCountries);
+
+            if (updatedCountries.has(countryCode)) {
+                updatedCountries.delete(countryCode);
+            } else {
+                updatedCountries.add(countryCode);
+            }
+
+            return updatedCountries;
+        });
     };
 
+    // Handle empty response
+    if (countriesData.length === 0) {
+        return <p>No countries found.</p>;
+    }
+
     return (
-        <div>
-            <h1>Total country visited: {visitedCountries.length}</h1>
+        <section>
+            <h1>Total Countries Visited: {visitedCountries.size}</h1>
+
             <div id="countries">
                 {countriesData.map((country) => {
-                    const countryCode = country.cca3.cca3;
+                    const countryCode = country?.cca3;
+
+                    // Skip invalid country data
+                    if (!countryCode) return null;
 
                     return (
                         <Country
                             key={countryCode}
                             country={country}
-                            visited={visitedCountries.includes(countryCode)}
-                            onToggleVisited={() => handleVisitedCountries(countryCode)}
+                            visited={visitedCountries.has(countryCode)}
+                            onToggleVisited={() =>
+                                handleVisitedCountries(countryCode)
+                            }
                         />
                     );
                 })}
             </div>
-        </div>
+        </section>
     );
 };
 
